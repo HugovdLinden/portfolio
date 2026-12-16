@@ -55,7 +55,7 @@
 .journey-empty { padding:1.2rem; background:#edf5fa; color:#223248; }
 .mobile-case-panel { display:block; grid-column:1/-1; margin:1.6rem 0 1rem; max-height:0; overflow:hidden; opacity:0; transform:translateY(-1rem); will-change:max-height,opacity,transform; transition:max-height 1.8s cubic-bezier(.2,.8,.2,1),opacity .65s ease,transform 1.3s cubic-bezier(.2,.8,.2,1); }
 .mobile-case-panel[hidden] { display:none; }
-.mobile-case-panel.is-open { max-height:42rem; opacity:1; transform:none; }
+.mobile-case-panel.is-open { max-height:52rem; opacity:1; transform:none; }
 .mobile-case-panel .case-card-media { min-height:0; }
 .mobile-case-panel .case-card-body { padding:clamp(1.4rem,3vw,2.6rem); font-size:clamp(.85rem,1.35vw,1rem); }
 .mobile-case-panel .case-card-body strong { font-size:clamp(1.6rem,3vw,3rem); line-height:.95; }
@@ -64,7 +64,6 @@
 @media (max-width: 720px), (hover: none), (pointer: coarse) {
   .journey-layout { grid-template-columns:1fr; }
   .mobile-case-panel { grid-column:2; margin:1.4rem 0 0 clamp(2.5rem,6vw,7.5rem); }
-  .mobile-case-panel, .mobile-case-panel.is-open { max-height:none; opacity:1; transform:none; transition:none; }
   .journey-milestone { padding-bottom:3rem; }
   .case-card-list { display:grid; overflow:visible; padding:0; scroll-snap-type:none; }
   .case-rail-nav { display:none; }

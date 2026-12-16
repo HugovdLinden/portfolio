@@ -34,14 +34,14 @@
     clearTimeout(projectPanel._hideTimer);
     if (open) {
       projectPanel.hidden = false;
-      if (animate && !disclosureMode.matches) {
+      if (animate && !reduceMotion) {
         void projectPanel.offsetHeight;
         requestAnimationFrame(() => projectPanel.classList.add("is-open"));
       } else projectPanel.classList.add("is-open");
       return;
     }
     projectPanel.classList.remove("is-open");
-    if (animate && !disclosureMode.matches) {
+    if (animate && !reduceMotion) {
       projectPanel._hideTimer = setTimeout(() => {
         if (!element.classList.contains("is-active")) projectPanel.hidden = true;
       }, 1100);
@@ -54,6 +54,16 @@
     setPanelOpen(element, true);
   }
   const interactive = [...host.querySelectorAll(".journey-milestone.has-cases")];
+  if ("IntersectionObserver" in window) {
+    const mobileMilestoneObserver = new IntersectionObserver(entries => {
+      if (!disclosureMode.matches) return;
+      const visibleMilestone = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (visibleMilestone) activate(visibleMilestone.target);
+    }, { rootMargin: "-15% 0px -45% 0px", threshold: .01 });
+    interactive.forEach(item => mobileMilestoneObserver.observe(item));
+  }
   interactive.forEach(item => {
     item.addEventListener("pointerenter", event => {
       if (!disclosureMode.matches && event.pointerType !== "touch") activate(item);
