@@ -50,10 +50,18 @@
           viewer.alt = `Interactive 3D model of ${button.dataset.label.toLowerCase()}`;
           label.textContent = button.dataset.label;
           buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-          viewer.addEventListener('load', () => viewer.classList.remove('is-switching'), { once: true });
+          viewer.addEventListener('load', () => { setTransparentPartsOpaque(); viewer.classList.remove('is-switching'); }, { once: true });
           window.setTimeout(() => viewer.classList.remove('is-switching'), 1200);
         }, 260);
       }));
+      const setTransparentPartsOpaque = () => viewer.model?.materials.forEach((material) => {
+        if (material.getAlphaMode() !== 'BLEND') return;
+        const [red, green, blue] = material.pbrMetallicRoughness.baseColorFactor;
+        material.setAlphaMode('OPAQUE');
+        material.pbrMetallicRoughness.setBaseColorFactor([red, green, blue, 1]);
+      });
+      viewer.addEventListener('load', setTransparentPartsOpaque);
+      if (viewer.model) setTransparentPartsOpaque();
       const processSlider = document.querySelector('#process-slider');
       const scrollProcess = (direction) => processSlider.scrollBy({ left: direction * processSlider.clientWidth * .86, behavior: 'smooth' });
       document.querySelector('#process-prev').addEventListener('click', () => scrollProcess(-1));
