@@ -95,7 +95,7 @@
           storyLabel.textContent = goal ? 'Activity concept' : 'Bench concept';
         } else if (storyLoaded) {
           storyModel.pause();
-          storyModel.currentTime = progress * 2.7;
+          storyModel.currentTime = Math.min(progress * 2.7, 2.699);
           storyLabel.textContent = progress < .42 ? 'Exploded view' : progress < .76 ? 'Assembled bench' : 'Football goal';
         }
       };
