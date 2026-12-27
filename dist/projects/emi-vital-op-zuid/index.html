@@ -99,7 +99,15 @@
           storyLabel.textContent = progress < .42 ? 'Exploded view' : progress < .76 ? 'Assembled bench' : 'Football goal';
         }
       };
-      storyModel.addEventListener('load', () => { storyLoaded = true; updateStory(); });
+      storyModel.addEventListener('load', async () => {
+        try {
+          await storyModel.play();
+          storyLoaded = true;
+          updateStory();
+        } catch (error) {
+          showStoryFallback();
+        }
+      });
       storyModel.addEventListener('error', showStoryFallback);
       window.setTimeout(() => {
         if (!customElements.get('model-viewer')) { showViewerFallback(); showStoryFallback(); }
