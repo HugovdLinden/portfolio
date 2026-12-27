@@ -21,12 +21,12 @@
       <section class="kickpicknick-viewer" aria-labelledby="kickpicknick-viewer-title">
         <div class="case-intro"><h2 id="kickpicknick-viewer-title">One design,<br><em>two modes.</em></h2><div><p>Switch between the KickPicknick as a bench and as a football goal. Rotate and zoom each model to inspect the design from every angle.</p></div></div>
         <div class="kickpicknick-viewer__controls" role="group" aria-label="KickPicknick configuration"><button class="kickpicknick-viewer__button" type="button" aria-pressed="true" data-model="../../assets/models/kickpicknick-bench.glb" data-label="Bench">Bench</button><button class="kickpicknick-viewer__button" type="button" aria-pressed="false" data-model="../../assets/models/kickpicknick-football-goal.glb" data-label="Football goal">Football goal</button></div>
-        <div class="kickpicknick-viewer__frame"><p class="kickpicknick-viewer__label" id="kickpicknick-model-label">Bench</p><model-viewer id="kickpicknick-model" src="../../assets/models/kickpicknick-bench.glb" alt="Interactive 3D model of KickPicknick configured as a bench" camera-controls touch-action="pan-y" interaction-prompt="auto" shadow-intensity="0.7" camera-orbit="45deg 70deg 105%" min-camera-orbit="auto auto 55%" max-camera-orbit="auto auto 180%" exposure="1" loading="eager"><p>Your browser does not support the interactive 3D viewer. Please use a modern browser to explore the model.</p></model-viewer></div>
+        <div class="kickpicknick-viewer__frame"><p class="kickpicknick-viewer__label" id="kickpicknick-model-label">Bench</p><model-viewer id="kickpicknick-model" src="../../assets/models/kickpicknick-bench.glb" alt="Interactive 3D model of KickPicknick configured as a bench" camera-controls touch-action="pan-y" interaction-prompt="auto" shadow-intensity="0.7" camera-orbit="45deg 70deg 105%" min-camera-orbit="auto auto 55%" max-camera-orbit="auto auto 180%" exposure="1" loading="eager"></model-viewer><img class="kickpicknick-fallback" id="kickpicknick-viewer-fallback" src="../../assets/emi-seating.png" alt="KickPicknick bench concept" hidden></div>
         <p class="kickpicknick-viewer__hint"><span>Drag to rotate · Scroll or pinch to zoom</span><span>Choose a configuration above</span></p>
       </section>
       <section class="kickpicknick-scroll-story" aria-labelledby="kickpicknick-scroll-title">
         <div class="kickpicknick-scroll-story__intro"><p class="eyebrow">Scroll-driven 3D story</p><h2 id="kickpicknick-scroll-title">From parts<br><em>to play.</em></h2><p>Scroll to bring the exploded construction together as a bench, then transform it into a football goal.</p></div>
-        <div class="kickpicknick-scroll-story__stage"><p class="kickpicknick-scroll-story__label" id="kickpicknick-scroll-label">Exploded view</p><model-viewer id="kickpicknick-scroll-model" src="../../assets/models/kickpicknick-scroll-story.glb" alt="Scroll-driven 3D animation of KickPicknick assembling from an exploded view into a bench and then a football goal" animation-name="Exploded bench to football goal" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.7" camera-orbit="35deg 70deg 110%" min-camera-orbit="auto auto 55%" max-camera-orbit="auto auto 180%" exposure="1" loading="eager"><p>Your browser does not support the interactive 3D viewer. Please use a modern browser to explore the model.</p></model-viewer><p class="kickpicknick-scroll-story__cue">Keep scrolling</p></div>
+        <div class="kickpicknick-scroll-story__stage"><p class="kickpicknick-scroll-story__label" id="kickpicknick-scroll-label">Exploded view</p><model-viewer id="kickpicknick-scroll-model" src="../../assets/models/kickpicknick-scroll-story.glb" alt="Scroll-driven 3D animation of KickPicknick assembling from an exploded view into a bench and then a football goal" animation-name="Exploded bench to football goal" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.7" camera-orbit="35deg 70deg 110%" min-camera-orbit="auto auto 55%" max-camera-orbit="auto auto 180%" exposure="1" loading="eager"></model-viewer><img class="kickpicknick-fallback" id="kickpicknick-story-fallback" src="../../assets/emi-seating.png" alt="KickPicknick bench concept" hidden><p class="kickpicknick-scroll-story__cue">Keep scrolling</p></div>
       </section>
       <section class="case-gallery" aria-label="EMI concept renders"><img src="../../assets/emi-sport.png" alt="KickPicknick public furniture used as an outdoor activity and sports zone"><img src="../../assets/emi-seating.png" alt="KickPicknick bench concept used as a relaxed place to sit by the water"></section>
       <section class="case-intro"><h2>From a lively<br><em>first sketch.</em></h2><div><p>The KickPicknick sketch captured the project’s central idea early on: one landscape element that can switch between a place to sit, an object to explore and an invitation to play.</p></div></section>
@@ -41,8 +41,24 @@
       const viewer = document.querySelector('#kickpicknick-model');
       const label = document.querySelector('#kickpicknick-model-label');
       const buttons = [...document.querySelectorAll('.kickpicknick-viewer__button')];
+      const viewerFallback = document.querySelector('#kickpicknick-viewer-fallback');
+      let viewerFailed = false;
+      const showViewerFallback = () => {
+        viewerFailed = true;
+        viewer.hidden = true;
+        viewerFallback.hidden = false;
+      };
+      viewer.addEventListener('error', showViewerFallback);
       buttons.forEach((button) => button.addEventListener('click', () => {
         if (button.getAttribute('aria-pressed') === 'true') return;
+        if (viewerFailed) {
+          const goal = button.dataset.label === 'Football goal';
+          viewerFallback.src = goal ? '../../assets/emi-sport.png' : '../../assets/emi-seating.png';
+          viewerFallback.alt = goal ? 'KickPicknick activity concept' : 'KickPicknick bench concept';
+          label.textContent = button.dataset.label;
+          buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+          return;
+        }
         viewer.classList.add('is-switching');
         window.setTimeout(() => {
           viewer.src = button.dataset.model;
@@ -57,18 +73,37 @@
       const story = document.querySelector('.kickpicknick-scroll-story');
       const storyModel = document.querySelector('#kickpicknick-scroll-model');
       const storyLabel = document.querySelector('#kickpicknick-scroll-label');
+      const storyFallback = document.querySelector('#kickpicknick-story-fallback');
+      let storyLoaded = false;
+      let storyFailed = false;
+      const showStoryFallback = () => {
+        storyFailed = true;
+        storyModel.hidden = true;
+        storyFallback.hidden = false;
+        updateStory();
+      };
       let scrollFrame;
       const updateStory = () => {
         scrollFrame = null;
         const bounds = story.getBoundingClientRect();
         const range = Math.max(1, bounds.height - window.innerHeight);
         const progress = Math.min(1, Math.max(0, -bounds.top / range));
-        storyModel.pause();
-        storyModel.currentTime = progress * 2.7;
-        storyModel.cameraOrbit = progress < .5 ? '35deg 70deg 110%' : '52deg 72deg 110%';
-        storyLabel.textContent = progress < .42 ? 'Exploded view' : progress < .76 ? 'Assembled bench' : 'Football goal';
+        if (storyFailed) {
+          const goal = progress >= .5;
+          storyFallback.src = goal ? '../../assets/emi-sport.png' : '../../assets/emi-seating.png';
+          storyFallback.alt = goal ? 'KickPicknick activity concept' : 'KickPicknick bench concept';
+          storyLabel.textContent = goal ? 'Activity concept' : 'Bench concept';
+        } else if (storyLoaded) {
+          storyModel.pause();
+          storyModel.currentTime = progress * 2.7;
+          storyLabel.textContent = progress < .42 ? 'Exploded view' : progress < .76 ? 'Assembled bench' : 'Football goal';
+        }
       };
-      storyModel.addEventListener('load', updateStory);
+      storyModel.addEventListener('load', () => { storyLoaded = true; updateStory(); });
+      storyModel.addEventListener('error', showStoryFallback);
+      window.setTimeout(() => {
+        if (!customElements.get('model-viewer')) { showViewerFallback(); showStoryFallback(); }
+      }, 10000);
       window.addEventListener('scroll', () => {
         if (!scrollFrame) scrollFrame = requestAnimationFrame(updateStory);
       }, { passive: true });
